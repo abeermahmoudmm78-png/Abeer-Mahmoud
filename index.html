@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>معرض ملاحظاتي</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+h1 {
+  text-align: center;
+  color: white;
+  font-size: 2.5rem;
+  margin-bottom: 30px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  animation: fadeIn 0.6s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.form {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 30px;
+  max-width: 450px;
+  margin: 20px auto;
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+  animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+input, textarea {
+  width: 100%;
+  margin: 10px 0;
+  padding: 15px;
+  font-size: 15px;
+  border-radius: 12px;
+  border: 2px solid #e0e0e0;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+input:focus, textarea:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+input[type="file"] {
+  padding: 10px;
+  cursor: pointer;
+}
+
+button {
+  width: 100%;
+  margin: 8px 0;
+  padding: 15px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.btn-secondary {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  color: white;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  color: white;
+}
+
+.logout { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 25px;
+  margin-top: 30px;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 0;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  overflow: hidden;
+  transition: all 0.3s ease;
+  animation: cardAppear 0.5s ease-out;
+}
+
+@keyframes cardAppear {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card:hover {
+  transform: translateY(-10px) scale(1.02);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+}
+
+.card-image {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.card-content {
+  padding: 20px;
+}
+
+.card h3 {
+  color: #333;
+  font-size: 1.5rem;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.card p {
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+
+.card-buttons {
+  display: flex;
+  gap: 10px;
+  padding: 0 20px 20px;
+}
+
+.card-buttons button {
+  width: auto;
+  flex: 1;
+  padding: 12px;
+  font-size: 14px;
+  margin: 0;
+}
+
+.edit {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  color: white;
+}
+
+.delete {
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  color: white;
+}
+
+.no-notes {
+  text-align: center;
+  color: white;
+  font-size: 1.3rem;
+  margin-top: 50px;
+  padding: 40px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  max-width: 500px;
+  margin: 50px auto;
+}
+
+@media (max-width: 768px) {
+  h1 { font-size: 2rem; }
+  .gallery { grid-template-columns: 1fr; }
+  .form { padding: 20px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>📒 معرض ملاحظاتي</h1>
+
+  <!-- AUTH -->
+  <div class="form" id="authBox">
+    <input id="username" placeholder="اسم المستخدم">
+    <input id="password" type="password" placeholder="كلمة المرور">
+    <button class="btn-primary" onclick="login()">تسجيل الدخول</button>
+    <button class="btn-secondary" onclick="register()">إنشاء حساب جديد</button>
+  </div>
+
+  <!-- LOGOUT -->
+  <div class="form" id="logoutBox" style="display:none;">
+    <button class="logout" onclick="logout()">تسجيل الخروج</button>
+  </div>
+
+  <!-- ADD NOTE -->
+  <div class="form" id="noteBox" style="display:none;">
+    <input id="title" placeholder="العنوان">
+    <textarea id="content" placeholder="المحتوى"></textarea>
+    <input type="file" id="image" accept="image/*">
+    <button class="btn-success" onclick="addNote()">إضافة ملاحظة</button>
+  </div>
+
+  <div class="gallery" id="notes"></div>
+</div>
+
+<script>
+/* ================= SUPABASE ================= */
+const SUPABASE_URL = "https://utroqnsgdxioawoorpux.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV0cm9xbnNnZHhpb2F3b29ycHV4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU3MzAyMzUsImV4cCI6MjA4MTMwNjIzNX0.8gZAhCjg7lIyt3z8DITphmVKWEPogd28m2tJeE5Xlj0";
+
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* ================= ELEMENTS ================= */
+const authBox = document.getElementById("authBox");
+const logoutBox = document.getElementById("logoutBox");
+const noteBox = document.getElementById("noteBox");
+
+const usernameInput = document.getElementById("username");
+const passwordInput = document.getElementById("password");
+
+const titleInput = document.getElementById("title");
+const contentInput = document.getElementById("content");
+const imageInput = document.getElementById("image");
+const notesDiv = document.getElementById("notes");
+
+let currentUser = JSON.parse(localStorage.getItem("user"));
+
+if (currentUser && currentUser.id) {
+  authBox.style.display = "none";
+  logoutBox.style.display = "block";
+  noteBox.style.display = "block";
+  loadNotes();
+}
+
+/* ================= AUTH ================= */
+async function register() {
+  const username = usernameInput.value;
+  const password = passwordInput.value;
+
+  const { error } = await db
+    .from("users")
+    .insert([{ username, password }]);
+
+  if (error) { alert("اسم المستخدم موجود بالفعل"); console.error(error); } 
+  else { alert("تم التسجيل بنجاح"); }
+}
+
+async function login() {
+  const username = usernameInput.value;
+  const password = passwordInput.value;
+
+  const { data, error } = await db
+    .from("users")
+    .select("*")
+    .eq("username", username)
+    .eq("password", password)
+    .single();
+
+  if (error || !data) { alert("بيانات الدخول غير صحيحة"); return; }
+
+  localStorage.setItem("user", JSON.stringify(data));
+  currentUser = data;
+
+  authBox.style.display = "none";
+  logoutBox.style.display = "block";
+  noteBox.style.display = "block";
+
+  loadNotes();
+}
+
+function logout() {
+  localStorage.removeItem("user");
+  location.reload();
+}
+
+/* ================= NOTES ================= */
+async function addNote() {
+  if (!currentUser || !currentUser.id) return;
+
+  let imageUrl = null;
+  const file = imageInput.files[0];
+
+  if (file) {
+    const safeFileName = Date.now() + "_" +
+      file.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+        .replace(/[^\w.-]/g,"").replace(/\s+/g,"_");
+
+    const { error: uploadError } =
+      await db.storage.from("notes-images").upload(safeFileName, file);
+
+    if (uploadError) { console.error(uploadError); alert("فشل رفع الصورة"); return; }
+
+    imageUrl = `${SUPABASE_URL}/storage/v1/object/public/notes-images/${safeFileName}`;
+  }
+
+  const { error } = await db.from("notes").insert([{
+    title: titleInput.value,
+    content: contentInput.value,
+    image_url: imageUrl,
+    user_id: currentUser.id
+  }]);
+
+  if (error) { console.error(error); alert("فشل الإضافة"); return; }
+
+  titleInput.value = "";
+  contentInput.value = "";
+  imageInput.value = "";
+
+  loadNotes();
+}
+
+async function loadNotes() {
+  const { data, error } = await db
+    .from("notes")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) { console.error(error); return; }
+
+  notesDiv.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    notesDiv.innerHTML = '<div class="no-notes">لا توجد ملاحظات حتى الآن 📝</div>';
+    return;
+  }
+
+  data.forEach(note => {
+    const cardDiv = document.createElement('div');
+    cardDiv.className = 'card';
+    cardDiv.innerHTML = `
+      ${note.image_url ? `<img class="card-image" src="${note.image_url}" alt="${note.title}">` : '<div class="card-image"></div>'}
+      <div class="card-content">
+        <h3>${note.title}</h3>
+        <p>${note.content || ""}</p>
+      </div>
+      <div class="card-buttons">
+        <button class="edit" onclick="editNote('${note.id}', '${note.title.replace(/'/g, "\\'")}', '${(note.content || "").replace(/'/g, "\\'")}')">تعديل</button>
+        <button class="delete" onclick="deleteNote('${note.id}')">حذف</button>
+      </div>
+    `;
+    notesDiv.appendChild(cardDiv);
+  });
+}
+
+/* ================= DELETE NOTE ================= */
+async function deleteNote(id) {
+  const confirmDelete = confirm("هل أنت متأكد من حذف الملاحظة؟");
+  if (!confirmDelete) return;
+
+  const { error } = await db.from("notes").delete().eq("id", id);
+  if (error) { console.error(error); alert("فشل الحذف"); return; }
+
+  loadNotes();
+}
+
+/* ================= EDIT NOTE ================= */
+function editNote(id, title, content) {
+  const newTitle = prompt("تعديل العنوان:", title);
+  if (newTitle === null) return;
+
+  const newContent = prompt("تعديل المحتوى:", content);
+  if (newContent === null) return;
+
+  db.from("notes").update({ title: newTitle, content: newContent }).eq("id", id)
+    .then(({ error }) => {
+      if (error) { console.error(error); alert("فشل التحديث"); return; }
+      loadNotes();
+    });
+}
+</script>
+
+</body>
+</html>
